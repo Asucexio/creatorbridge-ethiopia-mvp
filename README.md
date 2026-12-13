@@ -1,13 +1,13 @@
 # CreatorBridge Ethiopia — MVP
 
-A local-first, runnable MVP of **CreatorBridge Ethiopia**: a creator marketplace plus influencer-marketing
+A runnable MVP of **CreatorBridge Ethiopia**: a creator marketplace plus influencer-marketing
 **attribution** workspace for Ethiopian brands.
 
 Brands discover creators, book them, track deliverables and payments, hand out tracking links / coupons / QR codes,
 import shop orders from CSV, and see **attributed** sales, ROAS and CPL-style metrics in ETB.
 
-Everything runs on your machine: Next.js + Prisma + SQLite. No Supabase, Telebirr, CBE or other external accounts are
-required.
+The app uses Next.js, Prisma and PostgreSQL. You need a PostgreSQL database for local development and deployment.
+No Telebirr, CBE or other payment-provider accounts are required.
 
 ---
 
@@ -17,7 +17,7 @@ required.
 cd creatorbridge-mvp
 npm install
 cp .env.example .env      # Windows: Copy-Item .env.example .env
-# then set AUTH_SECRET to any long random string
+# Set DATABASE_URL to your PostgreSQL connection string and AUTH_SECRET to a long random string.
 npx prisma db push
 npx tsx prisma/seed.ts
 npm run dev
@@ -26,6 +26,19 @@ npm run dev
 Then open <http://localhost:3000>.
 
 `npm run setup` does the push + seed in one step. `npm run db:reset` wipes and re-seeds.
+
+## Deploying to Vercel
+
+1. Create a hosted PostgreSQL database (for example, with Neon or Supabase).
+2. In Vercel, open **Project Settings → Environment Variables** and add:
+   - `DATABASE_URL`: the PostgreSQL connection string provided by your database host.
+   - `AUTH_SECRET`: a long, random secret (at least 32 characters).
+   - `NEXT_PUBLIC_APP_URL`: your deployed app URL, such as `https://your-project.vercel.app`.
+3. Before the first deployment, apply the Prisma schema to the hosted database with `npx prisma db push`,
+   using that database's `DATABASE_URL`. This project does not run schema changes automatically during Vercel builds.
+4. Deploy or redeploy the project.
+
+Do not use a local SQLite `file:` URL for Vercel: its filesystem is ephemeral and will not persist application data.
 
 ### Demo accounts
 
@@ -149,7 +162,7 @@ manager. This MVP is deliberately single-tenant-per-browser and local.
 ## Notes and limitations
 
 - Payments are **manual tracking** in this phase (no Telebirr / CBE / escrow integration).
-- Search, dashboards and analytics read SQLite directly; no background jobs or webhooks.
+- Search, dashboards and analytics read PostgreSQL directly; no background jobs or webhooks.
 - Order import is CSV only (no Shopify/WooCommerce connectors yet).
 - This is a vertical slice of the 68-week project plan, not the full 19-module platform.
 

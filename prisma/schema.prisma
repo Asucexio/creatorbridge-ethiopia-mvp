@@ -1,12 +1,12 @@
 // CreatorBridge Ethiopia — MVP data model
-// SQLite for local development. The same model maps 1:1 to PostgreSQL for production.
+// PostgreSQL is used for both local development and production deployments.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
